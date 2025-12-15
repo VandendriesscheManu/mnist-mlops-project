@@ -30,5 +30,7 @@ jobs:
           file: ./inference/Dockerfile
           push: true
           tags: |
-            ghcr.io/${{ github.repository }}/mnist-api:latest
-            ghcr.io/${{ github.repository }}/mnist-api:${{ github.sha }}
+            ghcr.io/vandendriesschemanu/mnist-api:latest
+            ghcr.io/vandendriesschemanu/mnist-api:${{ github.sha }}
+
+
