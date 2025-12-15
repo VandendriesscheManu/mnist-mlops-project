@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: mnist-api-svc
+spec:
+  type: LoadBalancer
+  selector:
+    app: mnist-api
+  ports:
+    - port: 80
+      targetPort: 8000

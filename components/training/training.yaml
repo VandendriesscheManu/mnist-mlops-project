@@ -1,0 +1,45 @@
+$schema: https://azuremlschemas.azureedge.net/latest/commandComponent.schema.json
+
+name: mnist_training_cli
+type: command
+version: 0.1.0
+
+display_name: MNIST CNN Training
+description: >
+  Trains a convolutional neural network on the MNIST dataset using
+  preprocessed train and validation data.
+
+is_deterministic: true
+
+environment: azureml:aml-training-project:0.1.0
+
+resources:
+  instance_count: 1
+
+code: ./code
+
+command: >
+  python train.py
+  --train_dir ${{inputs.train_data}}
+  --val_dir ${{inputs.val_data}}
+  --model_dir ${{outputs.model_output}}
+  --epochs ${{inputs.epochs}}
+  --lr ${{inputs.lr}}
+
+inputs:
+  train_data:
+    type: uri_folder
+    optional: false
+  val_data:
+    type: uri_folder
+    optional: false
+  epochs:
+    type: integer
+    default: 3
+  lr:
+    type: number
+    default: 0.001
+
+outputs:
+  model_output:
+    type: uri_folder

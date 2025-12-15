@@ -1,0 +1,28 @@
+$schema: https://azuremlschemas.azureedge.net/latest/commandComponent.schema.json
+
+name: mnist_dataprep_cli
+type: command
+version: 0.1.0
+
+display_name: MNIST Data Preparation
+description: >
+  Downloads the MNIST dataset using torchvision, normalizes the images,
+  and stores train and test sets as a compressed NumPy archive.
+
+is_deterministic: true
+
+environment: azureml:aml-preprocessing-project:0.1.0
+
+resources:
+  instance_count: 1
+
+# Path is relative to this YAML file
+code: ./code
+
+command: >
+  python dataprep.py
+  --output_dir ${{outputs.output_data}}
+
+outputs:
+  output_data:
+    type: uri_folder

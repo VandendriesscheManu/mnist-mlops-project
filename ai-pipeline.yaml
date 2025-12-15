@@ -1,0 +1,65 @@
+$schema: https://azuremlschemas.azureedge.net/latest/pipelineJob.schema.json
+
+type: pipeline
+name: mnist-classification-cli
+display_name: MNIST Classification
+experiment_name: mnist-classification
+
+inputs:
+  val_size: 0.1
+  seed: 42
+  epochs: 5
+  lr: 0.001
+
+outputs:
+  model:
+    mode: upload
+  registration_details:
+    mode: upload
+
+settings:
+  default_compute: azureml:cli-created-machine
+
+jobs:
+  dataprep:
+    type: command
+    component: ./components/dataprep/dataprep.yaml
+    outputs:
+      output_data:
+        mode: rw_mount
+
+  data_split:
+    type: command
+    component: ./components/dataprep/data_split.yaml
+    inputs:
+      input_data: ${{parent.jobs.dataprep.outputs.output_data}}
+      val_size: ${{parent.inputs.val_size}}
+      seed: ${{parent.inputs.seed}}
+    outputs:
+      train_data:
+        mode: rw_mount
+      val_data:
+        mode: rw_mount
+      test_data:
+        mode: rw_mount
+
+  training:
+    type: command
+    component: ./components/training/training.yaml
+    inputs:
+      train_data: ${{parent.jobs.data_split.outputs.train_data}}
+      val_data: ${{parent.jobs.data_split.outputs.val_data}}
+      epochs: ${{parent.inputs.epochs}}
+      lr: ${{parent.inputs.lr}}
+    outputs:
+      model_output: ${{parent.outputs.model}}
+
+  register:
+    type: command
+    component: azureml://registries/azureml/components/register_model/versions/0.0.9
+    inputs:
+      model_name: mnist-cnn
+      model_type: custom_model
+      model_path: ${{parent.jobs.training.outputs.model_output}}
+    outputs:
+      registration_details_folder: ${{parent.outputs.registration_details}}

@@ -1,0 +1,47 @@
+$schema: https://azuremlschemas.azureedge.net/latest/commandComponent.schema.json
+
+name: mnist_data_split_cli
+type: command
+version: 0.1.0
+
+display_name: MNIST Train/Val/Test Split
+description: >
+  Reads the mnist_raw.npz file from the input folder and creates three outputs:
+  train.npz, val.npz and test.npz using a stratified split.
+
+is_deterministic: true
+
+environment: azureml:aml-preprocessing-project:0.1.0
+
+resources:
+  instance_count: 1
+
+code: ./code
+
+command: >
+  python traintestsplit.py
+  --input_dir ${{inputs.input_data}}
+  --train_dir ${{outputs.train_data}}
+  --val_dir ${{outputs.val_data}}
+  --test_dir ${{outputs.test_data}}
+  --val_size ${{inputs.val_size}}
+  --seed ${{inputs.seed}}
+
+inputs:
+  input_data:
+    type: uri_folder
+    optional: false
+  val_size:
+    type: number
+    default: 0.1
+  seed:
+    type: integer
+    default: 42
+
+outputs:
+  train_data:
+    type: uri_folder
+  val_data:
+    type: uri_folder
+  test_data:
+    type: uri_folder
