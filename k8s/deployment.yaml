@@ -14,8 +14,8 @@ spec:
     spec:
       containers:
         - name: mnist-api
-          image: mnist-api:latest
-          imagePullPolicy: IfNotPresent
+          image: ghcr.io/vandendriesschemanu/mnist-api:latest
+          imagePullPolicy: Always
           ports:
             - containerPort: 8000
           env:
